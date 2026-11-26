@@ -21,6 +21,27 @@ const userSchema = new mongoose.Schema({
     isVerified: {
         type: Boolean,
         default: false
+    },
+    phoneNumber:{
+        type:String,
+        required:true,
+    },
+    Gender:{
+        type:String,
+        enum: ['Male','Female'],
+        required:true
+    },
+    DateofBirth:{
+        type:String,
+        required:true
+    },
+    profilePicture:{
+        imageUrl:{
+            type:String
+        },
+        imageId:{
+            type:String
+        }
     }
 },{timestamps: true})
 

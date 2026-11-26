@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt')
 const sendEmail = require('../utils/email')
 const otp_generator = require('otp-generator')
 const jwt = require('jsonwebtoken')
+const fs = require('fs')
 
 exports.register = async (req, res)=> {
 try{
@@ -243,6 +244,55 @@ exports.resetPassword = async (req,res)=> {
     message: 'Password Reset successfully'
     })
   }catch(err){
+    return res.status(500).json({
+    message: err.message
+    })
+    }
+}
+
+exports.update = async(req,res)=> {
+try{
+    const {id}=req.params
+   const {phoneNumber,Gender,DateofBirth,profilePicture} = req.body
+   const file = req.file
+
+   const user = await userModel.findOne({_id:id})
+
+   if(!user){
+    return res.status(404).json({
+        message: 'User not found'
+    })
+   }
+
+    const data = {
+    phoneNumber,
+    Gender,
+    DateofBirth,
+    profilePicture,
+   }
+
+     if (file) {
+      const result = await cloudinary.uploader.upload(file.path)
+
+    
+      if (user.profilePicture && user.profilePicture.imageId) {
+        await cloudinary.uploader.destroy(user.profilePicture.imageId)
+      }
+
+      data.profilePicture = {
+        imageUrl: result.secure_url,
+        imageId: result.public_id
+      }
+    }
+
+   const updatedUser = await userModel.findByIdAndUpdate(id,data, {new:true})
+
+    
+    res.status(200).json({
+    message: 'User updated successfully',
+    data:updatedUser
+    })
+}catch(err){
     return res.status(500).json({
     message: err.message
     })

@@ -143,10 +143,31 @@ const resetPassValidation = (req,res,next)=>{
   next();
 }
 
+const updateValidation = (req,res,next)=> {
+    const schema = Joi.object({
+    phoneNumber: Joi.string().trim().pattern(new RegExp('^[0-9]{10,15}$')).optional().messages({
+    "string.empty": "Phone number cannot be empty",
+    "string.pattern.base": "Phone number must contain 10 to 15 digits only."
+  }),
+  Gender: Joi.string().trim().optional().messages({
+    "string.empty": "Gender cannot be empty"
+    }),
+    DateofBirth: Joi.string()
+    .pattern(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .messages({
+      'any.required': 'DateofBirth is required',
+      'string.empty': 'DateofBirth must not be empty',
+      'string.pattern.base': 'DateofBirth must be in YYYY-MM-DD format, for example 2026-11-10',
+    }),
+})
+}
+
 module.exports={
     userValidation,
     verifyValidation,
     loginValidation,
     forgotPassValidation,
-    resetPassValidation
+    resetPassValidation,
+    updateValidation
 }
