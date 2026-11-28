@@ -42,6 +42,9 @@ const userSchema = new mongoose.Schema({
         imageId:{
             type:String
         }
+    },
+    otpExpiresAt:{
+     type:Date,
     }
 },{timestamps: true})
 
